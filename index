@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SWAMN — Cleaner Oceans Through Intelligent Systems</title>
+  <meta name="description" content="SWAMN builds autonomous, AI-assisted systems that detect and collect floating plastic waste from oceans, rivers, and water bodies." />
+  <meta name="author" content="SWAMN" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0d1f35;
+      --navy-deep: #060f1c;
+      --aqua: #00b4d8;
+      --aqua2: #0096c7;
+      --aqua-light: #90e0ef;
+      --sky: #caf0f8;
+      --teal: #0077b6;
+      --bg: #ffffff;
+      --soft: #f4f7fb;
+      --card: #ffffff;
+      --border: rgba(13,31,53,0.09);
+      --muted: #6b7c93;
+      --gradient-aqua: linear-gradient(135deg, #0077b6 0%, #00b4d8 60%, #90e0ef 100%);
+      --shadow: 0 1px 3px rgba(13,31,53,.06), 0 4px 16px rgba(13,31,53,.06);
+      --shadow-lg: 0 2px 8px rgba(13,31,53,.07), 0 12px 40px rgba(13,31,53,.09);
+      --shadow-glow: 0 0 0 3px rgba(0,180,216,.15), 0 4px 20px rgba(0,119,182,.25);
+      --radius: 1.25rem;
+      --font-sans: 'Inter', sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-sans); background: var(--bg); color: var(--navy); line-height: 1.6; overflow-x: hidden; }
+
+    /* ── Layout ── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 2.5rem); }
+
+    /* ── Typography helpers ── */
+    .serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+    .grad {
+      background: linear-gradient(135deg, var(--teal), var(--aqua));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    /* ── Cards ── */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+    /* ── Eyebrow ── */
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: .45rem;
+      border: 1px solid var(--border); background: var(--bg);
+      border-radius: 999px; padding: .22rem .85rem;
+      font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
+    }
+    .eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--aqua); flex-shrink: 0; }
+
+    /* ── Section header ── */
+    .section-header { text-align: center; max-width: 720px; margin: 0 auto 3.5rem; }
+    .section-header h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 600; line-height: 1.1; margin-top: .9rem; color: var(--navy); }
+    .section-header p { margin-top: 1rem; color: var(--muted); font-size: 1rem; line-height: 1.75; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+    /* ── Animations ── */
+    @keyframes float-slow { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+    @keyframes drift { 0%,100%{transform:translate(0,0) scale(1)} 40%{transform:translate(-12px,-8px) scale(1.04)} 70%{transform:translate(9px,6px) scale(.97)} }
+    @keyframes fade-up { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes pulse-ring { 0%{box-shadow:0 0 0 0 rgba(0,180,216,.5)} 70%{box-shadow:0 0 0 12px rgba(0,180,216,0)} 100%{box-shadow:0 0 0 0 rgba(0,180,216,0)} }
+
+    .animate-float { animation: float-slow 6s ease-in-out infinite; }
+    .animate-drift { animation: drift 13s ease-in-out infinite; }
+    .animate-fade-up { animation: fade-up .8s ease both; }
+    .animate-pulse { animation: pulse-ring 2.5s ease-out infinite; }
+
+    /* ── Reveal on scroll ── */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* ════════════════════ NAV ════════════════════ */
+    #nav { position: fixed; inset-x: 0; top: 0; z-index: 100; padding: 1rem 0; transition: padding .35s; }
+    #nav.scrolled { padding: .5rem 0; }
+    .nav-pill {
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: 1200px; margin: 0 auto;
+      padding: .55rem clamp(1.25rem,4vw,2rem);
+      border-radius: 999px; border: 1px solid transparent;
+      transition: all .35s;
+    }
+    #nav.scrolled .nav-pill {
+      background: rgba(255,255,255,.88);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-color: var(--border); box-shadow: 0 2px 16px rgba(13,31,53,.07);
+    }
+    .nav-logo {
+      font-family: var(--font-sans); font-size: .95rem; font-weight: 600;
+      letter-spacing: .12em; color: var(--navy); text-decoration: none;
+      display: flex; align-items: center; gap: .55rem;
+    }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a { font-size: .875rem; color: var(--muted); text-decoration: none; transition: color .2s; font-weight: 400; }
+    .nav-links a:hover { color: var(--navy); }
+    .nav-cta {
+      background: var(--navy); color: #fff; border-radius: 999px;
+      padding: .5rem 1.25rem; font-size: .8rem; font-weight: 500; letter-spacing: .02em;
+      text-decoration: none; cursor: pointer; border: none; font-family: var(--font-sans);
+      transition: background .2s, transform .15s;
+    }
+    .nav-cta:hover { background: var(--navy-deep); transform: translateY(-1px); }
+    @media (max-width: 768px) { .nav-links { display: none; } }
+
+    /* ════════════════════ HERO ════════════════════ */
+    #hero {
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding-top: 6rem; position: relative; overflow: hidden;
+      background: linear-gradient(160deg, #caf0f8 0%, #90e0ef 15%, #dff6fb 35%, #f0f8ff 55%, #ffffff 75%);
+    }
+    .hero-orb { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+    .hero-orb-1 { top: -10rem; left: 50%; width: 600px; height: 600px; background: rgba(0,180,216,.18); transform: translateX(-50%); }
+    .hero-orb-2 { top: 20%; left: -10%; width: 350px; height: 350px; background: rgba(0,119,182,.1); filter: blur(70px); }
+    .hero-orb-3 { top: 15%; right: -8%; width: 300px; height: 300px; background: rgba(144,224,239,.3); filter: blur(60px); }
+
+    .hero-center {
+      text-align: center; position: relative; z-index: 2;
+      padding: 0 1rem; animation: fade-up .8s ease both;
+    }
+    .hero-wordmark { font-size: 1rem; font-weight: 500; letter-spacing: .38em; color: var(--navy); margin-bottom: .3rem; }
+    .hero-submark { font-size: .65rem; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); margin-bottom: 3rem; }
+    .hero-h1 { font-size: clamp(2.6rem, 5.5vw, 4.2rem); font-weight: 700; line-height: 1.05; color: var(--navy); max-width: 700px; margin: 0 auto; }
+    .hero-p { margin: 1.5rem auto 0; max-width: 540px; color: var(--muted); font-size: 1.05rem; line-height: 1.75; }
+    .hero-btns { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-top: 2.25rem; }
+
+    .btn-dark {
+      background: var(--navy); color: #fff; border-radius: 999px; padding: .72rem 1.6rem;
+      font-size: .875rem; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: .4rem;
+      transition: background .2s, transform .15s; box-shadow: 0 4px 18px rgba(13,31,53,.22);
+    }
+    .btn-dark:hover { background: var(--navy-deep); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; color: var(--navy); border: 1.5px solid rgba(13,31,53,.2);
+      border-radius: 999px; padding: .72rem 1.6rem; font-size: .875rem; font-weight: 400; text-decoration: none;
+      display: inline-flex; align-items: center; transition: border-color .2s, background .2s;
+    }
+    .btn-outline:hover { border-color: rgba(13,31,53,.45); background: rgba(13,31,53,.03); }
+    .btn-ghost {
+      color: rgba(13,31,53,.55); font-size: .875rem; text-decoration: none;
+      display: inline-flex; align-items: center; padding: .72rem .5rem; transition: color .2s;
+    }
+    .btn-ghost:hover { color: var(--navy); }
+
+    .hero-visual {
+      position: relative; z-index: 2; width: 100%; max-width: 1000px;
+      margin: 3.5rem auto 0; padding: 0 1.25rem;
+      animation: fade-up .8s .2s ease both;
+    }
+    .hero-img-wrap {
+      border-radius: 2rem 2rem 0 0; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.6);
+      box-shadow: 0 -4px 40px rgba(13,31,53,.12), 0 0 0 1px rgba(255,255,255,.4);
+      position: relative;
+    }
+    .hero-ocean-placeholder {
+      width: 100%; height: clamp(220px, 40vw, 420px);
+      background: linear-gradient(180deg, #0077b6 0%, #0096c7 25%, #00b4d8 50%, #48cae4 75%, #90e0ef 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-img-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(255,255,255,.92) 0%, rgba(255,255,255,.1) 40%, transparent 100%);
+    }
+    .ocean-circle { width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
+    .ocean-circle-inner { width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,.2); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; }
+    .ocean-circle-inner svg { width: 40px; height: 40px; }
+
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--border); border-top: none;
+      border-radius: 0 0 2rem 2rem;
+      background: var(--border); gap: 1px; overflow: hidden;
+      box-shadow: 0 4px 20px rgba(13,31,53,.08);
+    }
+    .hero-stat { background: var(--card); padding: 1.4rem 1rem 1.5rem; text-align: center; }
+    .hero-stat-v { font-size: 1.15rem; font-weight: 600; color: var(--navy); }
+    .hero-stat-l { font-size: .62rem; text-transform: uppercase; letter-spacing: .18em; color: var(--muted); margin-top: .3rem; }
+    @media (max-width: 560px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } }
+
+    /* ════════════════════ PROBLEM ════════════════════ */
+    #problem { padding: clamp(5rem,10vw,8rem) 0; background: #fff; }
+    .problem-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--border); border-radius: 1.5rem;
+      overflow: hidden; background: var(--border); gap: 1px; margin-top: 1rem;
+    }
+    .prob-card { background: var(--card); padding: 2rem 1.75rem; transition: background .2s; }
+    .prob-card:hover { background: var(--soft); }
+    .prob-num {
+      font-size: clamp(2.2rem, 4vw, 3rem); font-weight: 700; line-height: 1.1;
+      background: linear-gradient(135deg, var(--teal), var(--aqua));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .prob-desc { margin-top: .9rem; font-size: .875rem; line-height: 1.65; color: var(--muted); }
+    .prob-note { text-align: center; max-width: 640px; margin: 3rem auto 0; font-size: .9rem; line-height: 1.75; color: var(--muted); }
+    @media (max-width: 768px) { .problem-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .problem-grid { grid-template-columns: 1fr; } }
+
+    /* ════════════════════ ABOUT ════════════════════ */
+    #about { padding: clamp(5rem,10vw,8rem) 0; background: var(--soft); }
+    .about-grid { display: grid; gap: 4rem; align-items: center; }
+    @media (min-width: 1024px) { .about-grid { grid-template-columns: 1fr 1fr; } }
+    .about-h { font-size: clamp(1.9rem, 3.5vw, 2.8rem); font-weight: 600; line-height: 1.1; margin-top: .9rem; color: var(--navy); }
+    .about-p { margin-top: 1.25rem; color: var(--muted); font-size: 1rem; line-height: 1.75; }
+    .about-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: .875rem; margin-top: 1.75rem; }
+    .pillar { padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
+    .pillar-t { font-size: .95rem; font-weight: 500; color: var(--navy); }
+    .pillar-s { font-size: .75rem; color: var(--muted); margin-top: .2rem; }
+    .about-visual {
+      aspect-ratio: 1; border-radius: 2rem; background: var(--gradient-aqua);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; box-shadow: var(--shadow-lg);
+    }
+    .av-glow { position: absolute; inset: 0; background: radial-gradient(45% 55% at 28% 28%, rgba(255,255,255,.5), transparent); animation: drift 14s ease-in-out infinite; }
+    .av-content { text-align: center; color: #fff; position: relative; z-index: 1; padding: 2rem; }
+    .av-year { font-family: var(--font-serif); font-size: clamp(4.5rem, 10vw, 7rem); font-weight: 400; line-height: 1; }
+    .av-label { font-size: .68rem; letter-spacing: .32em; text-transform: uppercase; opacity: .8; margin-top: .5rem; }
+    .av-line { width: 50px; height: 1px; background: rgba(255,255,255,.4); margin: 1.25rem auto; }
+    .av-desc { font-size: .875rem; line-height: 1.6; opacity: .9; max-width: 200px; }
+
+    /* ════════════════════ ARCHITECTURE ════════════════════ */
+    #technology { padding: clamp(5rem,10vw,8rem) 0; background: #fff; }
+    .arch-grid { display: grid; gap: 1.25rem; }
+    @media (min-width: 768px) { .arch-grid { grid-template-columns: repeat(3, 1fr); } }
+    .arch-card { padding: 2rem; position: relative; overflow: hidden; transition: transform .4s, box-shadow .4s; }
+    .arch-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .arch-card::before { content: ''; position: absolute; inset-x: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,180,216,.7), transparent); opacity: 0; transition: opacity .4s; }
+    .arch-card:hover::before { opacity: 1; }
+    .arch-header { display: flex; align-items: center; justify-content: space-between; }
+    .arch-n { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .2em; color: var(--muted); font-weight: 400; }
+    .arch-tag { font-size: .6rem; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: .18rem .6rem; }
+    .arch-title { margin-top: 1.5rem; font-size: 1.5rem; font-weight: 600; color: var(--navy); }
+    .arch-desc { margin-top: .65rem; font-size: .875rem; line-height: 1.7; color: var(--muted); }
+    .arch-list { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); list-style: none; display: flex; flex-direction: column; gap: .55rem; }
+    .arch-list li { display: flex; align-items: center; gap: .65rem; font-size: .875rem; color: rgba(13,31,53,.8); }
+    .arch-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--aqua2); flex-shrink: 0; }
+
+    /* ════════════════════ WORKFLOW ════════════════════ */
+    #workflow { padding: clamp(5rem,10vw,8rem) 0; background: var(--soft); }
+    .wf-track { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; margin-top: 3.5rem; }
+    .wf-line { position: absolute; left: calc(10% + 24px); right: calc(10% + 24px); top: 25px; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,180,216,.5), transparent); }
+    .wf-step { text-align: center; }
+    .wf-node { width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; margin: 0 auto; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--navy); letter-spacing: .05em; }
+    .wf-step:first-child .wf-node { animation: pulse-ring 2.5s ease-out infinite; }
+    .wf-title { margin-top: 1rem; font-size: 1.05rem; font-weight: 600; color: var(--navy); }
+    .wf-desc { margin-top: .4rem; font-size: .8rem; line-height: 1.6; color: var(--muted); }
+    .wf-mobile { display: none; flex-direction: column; gap: .875rem; margin-top: 2.5rem; }
+    .wf-mob-item { display: flex; gap: .875rem; align-items: flex-start; padding: 1.1rem; border-radius: 1rem; border: 1px solid var(--border); background: var(--card); }
+    .wf-mob-node { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--soft); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: .7rem; font-weight: 700; color: var(--navy); flex-shrink: 0; }
+    @media (max-width: 768px) { .wf-track { display: none; } .wf-mobile { display: flex; } }
+
+    /* ════════════════════ PERFORMANCE ════════════════════ */
+    #performance { padding: clamp(5rem,10vw,8rem) 0; background: #fff; }
+    .perf-grid { display: grid; gap: 1.1rem; }
+    @media (min-width: 640px) { .perf-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .perf-grid { grid-template-columns: repeat(3, 1fr); } }
+    .perf-card { padding: 1.75rem; transition: transform .25s; }
+    .perf-card:hover { transform: translateY(-2px); }
+    .perf-top { display: flex; align-items: center; gap: .65rem; }
+    .perf-accent { width: 7px; height: 7px; border-radius: 50%; background: var(--aqua); }
+    .perf-ey { font-size: .6rem; text-transform: uppercase; letter-spacing: .22em; color: var(--muted); }
+    .perf-title { margin-top: 1.1rem; font-size: 1.2rem; font-weight: 600; color: var(--navy); }
+    .perf-desc { margin-top: .55rem; font-size: .875rem; line-height: 1.7; color: var(--muted); }
+
+    /* ════════════════════ HARDWARE ════════════════════ */
+    #hardware { padding: clamp(5rem,10vw,8rem) 0; background: var(--soft); }
+    .hw-grid { display: grid; gap: 1.25rem; }
+    @media (min-width: 768px) { .hw-grid { grid-template-columns: repeat(3, 1fr); } }
+    .hw-card { overflow: hidden; transition: transform .3s, box-shadow .3s; }
+    .hw-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .hw-img { aspect-ratio: 4/3; overflow: hidden; background: var(--soft); position: relative; display: flex; align-items: center; justify-content: center; }
+    .hw-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; color: var(--muted); width: 100%; height: 100%; }
+    .hw-placeholder svg { width: 48px; height: 48px; opacity: .35; }
+    .hw-placeholder span { font-size: .75rem; opacity: .6; font-weight: 500; }
+    .hw-img-overlay { position: absolute; inset: 0; opacity: 0; background: linear-gradient(135deg, rgba(0,119,182,.12), rgba(0,180,216,.1)); transition: opacity .3s; }
+    .hw-card:hover .hw-img-overlay { opacity: 1; }
+    .hw-body { padding: 1.5rem 1.75rem 1.75rem; }
+    .hw-tag { font-size: .6rem; text-transform: uppercase; letter-spacing: .22em; color: var(--muted); }
+    .hw-title { margin-top: .35rem; font-size: 1.2rem; font-weight: 600; color: var(--navy); }
+    .hw-desc { margin-top: .45rem; font-size: .875rem; line-height: 1.65; color: var(--muted); }
+    .hw-more { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); border-radius: 1.25rem; overflow: hidden; background: var(--border); gap: 1px; margin-top: 1.25rem; }
+    .hw-more-item { background: var(--card); padding: 1.25rem 1.5rem; transition: background .2s; }
+    .hw-more-item:hover { background: var(--soft); }
+    .hw-more-tag { font-size: .6rem; text-transform: uppercase; letter-spacing: .2em; color: var(--muted); }
+    .hw-more-title { margin-top: .4rem; font-size: .95rem; font-weight: 500; color: var(--navy); }
+    @media (max-width: 640px) { .hw-more { grid-template-columns: repeat(2, 1fr); } }
+
+    /* ════════════════════ IMPACT ════════════════════ */
+    #impact { padding: clamp(5rem,10vw,8rem) 0; background: #fff; }
+    .impact-grid { display: grid; gap: 1.1rem; }
+    @media (min-width: 1024px) { .impact-grid { grid-template-columns: repeat(2, 1fr); } }
+    .impact-card { padding: 1.75rem; }
+    .impact-val { font-size: 1.35rem; font-weight: 600; color: var(--navy); }
+    .impact-desc { margin-top: .65rem; font-size: .875rem; line-height: 1.7; color: var(--muted); }
+    .sdg-label { text-align: center; font-size: .65rem; text-transform: uppercase; letter-spacing: .3em; color: var(--muted); margin: 3.5rem 0 1.25rem; }
+    .sdg-grid { display: grid; gap: 1rem; }
+    @media (min-width: 768px) { .sdg-grid { grid-template-columns: repeat(3, 1fr); } }
+    .sdg-card { background: var(--navy); border-radius: 1.5rem; padding: 1.75rem; color: #fff; position: relative; overflow: hidden; }
+    .sdg-glow { position: absolute; right: -3rem; top: -3rem; width: 140px; height: 140px; border-radius: 50%; background: var(--aqua); opacity: .1; filter: blur(28px); transition: opacity .4s; }
+    .sdg-card:hover .sdg-glow { opacity: .22; }
+    .sdg-id { font-size: .6rem; text-transform: uppercase; letter-spacing: .3em; opacity: .55; }
+    .sdg-title { margin-top: .65rem; font-size: 1.35rem; font-weight: 600; }
+    .sdg-desc { margin-top: .65rem; font-size: .875rem; line-height: 1.7; opacity: .72; }
+
+    /* ════════════════════ ACHIEVEMENTS ════════════════════ */
+    #achievements { padding: clamp(5rem,10vw,8rem) 0; background: var(--soft); }
+    .ach-grid { display: grid; gap: 1.1rem; }
+    @media (min-width: 768px) { .ach-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .ach-grid { grid-template-columns: repeat(3, 1fr); } }
+    .ach-card { padding: 1.75rem; transition: transform .25s; }
+    .ach-card:hover { transform: translateY(-2px); }
+    .ach-top { display: flex; align-items: center; gap: .7rem; }
+    .ach-check { width: 34px; height: 34px; border-radius: 50%; background: var(--aqua); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .ach-check svg { width: 13px; height: 13px; }
+    .ach-ey { font-size: .6rem; text-transform: uppercase; letter-spacing: .2em; color: var(--muted); }
+    .ach-text { margin-top: 1.1rem; font-size: .875rem; line-height: 1.7; color: var(--navy); }
+
+    /* ════════════════════ TEAM ════════════════════ */
+    #team { padding: clamp(5rem,10vw,8rem) 0; background: #fff; }
+    .team-grid { display: grid; gap: 1.25rem; }
+    @media (min-width: 640px) { .team-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .team-grid { grid-template-columns: repeat(3, 1fr); } }
+    .team-card { overflow: hidden; }
+    .team-av { aspect-ratio: 4/5; position: relative; background: var(--gradient-aqua); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .team-av-glow { position: absolute; inset: 0; background: radial-gradient(50% 50% at 28% 28%, rgba(255,255,255,.48), transparent); animation: drift 14s ease-in-out infinite; }
+    .team-initials { font-family: var(--font-serif); font-size: 5rem; color: rgba(255,255,255,.88); position: relative; z-index: 1; }
+    .team-plate { position: absolute; inset-x: 0; bottom: 0; padding: 1rem; }
+    .team-glass { background: rgba(255,255,255,.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: .875rem; padding: .875rem 1rem; border: 1px solid rgba(255,255,255,.6); }
+    .team-name { font-size: 1.05rem; font-weight: 600; color: var(--navy); }
+    .team-role { font-size: .7rem; color: var(--muted); margin-top: .1rem; }
+    .team-body { padding: 1.4rem 1.5rem 1.5rem; }
+    .team-desc { font-size: .875rem; line-height: 1.7; color: var(--muted); }
+    .team-email { margin-top: 1.1rem; display: inline-flex; align-items: center; gap: .35rem; font-size: .75rem; font-weight: 500; color: var(--navy); text-decoration: none; transition: color .2s; }
+    .team-email:hover { color: var(--aqua); }
+
+    /* ════════════════════ ROADMAP ════════════════════ */
+    #roadmap { padding: clamp(5rem,10vw,8rem) 0; background: var(--soft); }
+    .rm-list { max-width: 580px; margin: 3.5rem auto 0; list-style: none; }
+    .rm-item { display: grid; grid-template-columns: 90px 1fr; gap: 1.5rem; padding-bottom: 2.25rem; }
+    .rm-item:last-child { padding-bottom: 0; }
+    .rm-phase { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em; color: var(--muted); text-align: right; padding-top: .2rem; font-weight: 400; }
+    .rm-body { position: relative; padding-left: 1.75rem; }
+    .rm-dot { position: absolute; left: 0; top: .3rem; width: 11px; height: 11px; border-radius: 50%; background: var(--aqua); box-shadow: 0 0 0 3px var(--soft); }
+    .rm-line { position: absolute; left: 4.5px; top: 1.35rem; width: 1px; height: calc(100% + 2.25rem); background: var(--border); }
+    .rm-item:last-child .rm-line { display: none; }
+    .rm-title { font-size: 1.15rem; font-weight: 600; color: var(--navy); }
+    .rm-desc { margin-top: .35rem; font-size: .875rem; line-height: 1.65; color: var(--muted); }
+
+    /* ════════════════════ CTA ════════════════════ */
+    #cta { padding: clamp(5rem,10vw,8rem) 0; background: var(--navy); position: relative; overflow: hidden; text-align: center; }
+    .cta-glow-top { position: absolute; inset-x: 0; top: 0; height: 280px; background: radial-gradient(65% 65% at 50% 0%, rgba(0,180,216,.28), transparent 70%); pointer-events: none; }
+    .cta-orb { position: absolute; bottom: -7rem; left: 50%; width: 440px; height: 440px; border-radius: 50%; background: rgba(0,180,216,.1); filter: blur(75px); transform: translateX(-50%); animation: float-slow 9s ease-in-out infinite; }
+    .cta-inner { position: relative; max-width: 680px; margin: 0 auto; color: #fff; }
+    .cta-eyebrow { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); border-radius: 999px; padding: .22rem .85rem; font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 1.1rem; }
+    .cta-h { font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 700; line-height: 1.05; color: #fff; }
+    .cta-h .serif { color: var(--aqua-light); }
+    .cta-p { margin: 1.25rem auto 0; font-size: 1rem; line-height: 1.75; color: rgba(255,255,255,.62); max-width: 500px; }
+    .cta-btns { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-top: 2.25rem; }
+    .cta-btn-w { background: #fff; color: var(--navy); border-radius: 999px; padding: .72rem 1.6rem; font-size: .875rem; font-weight: 500; text-decoration: none; cursor: pointer; border: none; font-family: var(--font-sans); transition: transform .15s; }
+    .cta-btn-w:hover { transform: translateY(-1px); }
+    .cta-btn-b { border: 1.5px solid rgba(255,255,255,.25); color: #fff; border-radius: 999px; padding: .72rem 1.6rem; font-size: .875rem; font-weight: 400; text-decoration: none; cursor: pointer; background: transparent; font-family: var(--font-sans); transition: background .2s; }
+    .cta-btn-b:hover { background: rgba(255,255,255,.08); }
+    .cta-btn-g { color: rgba(255,255,255,.6); font-size: .875rem; text-decoration: none; display: inline-flex; align-items: center; padding: .72rem .5rem; transition: color .2s; }
+    .cta-btn-g:hover { color: #fff; }
+
+    /* ════════════════════ FOOTER ════════════════════ */
+    footer { border-top: 1px solid var(--border); background: var(--card); padding: 3.5rem 0 2.5rem; }
+    .footer-grid { display: grid; gap: 2.5rem; }
+    @media (min-width: 768px) { .footer-grid { grid-template-columns: 2fr 1fr 1fr; } }
+    .footer-brand p { margin-top: 1rem; max-width: 280px; font-size: .875rem; line-height: 1.7; color: var(--muted); }
+    .footer-sdgs { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.25rem; }
+    .footer-sdg { border: 1px solid var(--border); background: var(--soft); border-radius: 999px; padding: .18rem .7rem; font-size: .65rem; text-transform: uppercase; letter-spacing: .18em; color: rgba(13,31,53,.65); }
+    .footer-col-label { font-size: .65rem; text-transform: uppercase; letter-spacing: .2em; color: var(--muted); }
+    .footer-col-body { margin-top: .875rem; display: flex; flex-direction: column; gap: .3rem; }
+    .footer-col-body span { font-size: .875rem; color: var(--navy); }
+    .footer-col-body .dim { color: var(--muted); }
+    .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); font-size: .75rem; color: var(--muted); }
+
+    /* ════════════════════ JOIN PAGE ════════════════════ */
+    #join-page { display: none; min-height: 100vh; background: var(--bg); }
+    #join-page.active { display: block; }
+    .join-header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem clamp(1.25rem,4vw,2.5rem); }
+    .join-logo { font-size: .95rem; font-weight: 600; letter-spacing: .12em; color: var(--navy); display: flex; align-items: center; gap: .5rem; }
+    .join-back { border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: .45rem 1rem; font-size: .75rem; font-weight: 500; color: var(--navy); cursor: pointer; border: 1px solid var(--border); transition: background .2s; font-family: var(--font-sans); }
+    .join-back:hover { background: var(--soft); }
+    .join-hero { text-align: center; padding: 2rem clamp(1.25rem,4vw,2.5rem) 1rem; position: relative; z-index: 2; }
+    .join-hero h1 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 700; color: var(--navy); line-height: 1.1; margin-top: .9rem; }
+    .join-hero p { margin-top: 1rem; color: var(--muted); max-width: 490px; margin-left: auto; margin-right: auto; line-height: 1.75; font-size: .95rem; }
+    .join-form-wrap { max-width: 660px; margin: 2rem auto; padding: 0 clamp(1.25rem,4vw,2.5rem) 5rem; }
+    .join-form { background: var(--card); border: 1px solid var(--border); border-radius: 1.75rem; padding: clamp(1.5rem,5vw,2.5rem); box-shadow: var(--shadow-lg); }
+    .form-grid { display: grid; gap: 1.1rem; }
+    @media (min-width: 560px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+    .form-field { display: flex; flex-direction: column; gap: .45rem; }
+    .form-label { font-size: .65rem; font-weight: 500; text-transform: uppercase; letter-spacing: .18em; color: var(--muted); }
+    .form-input, .form-textarea { border: 1.5px solid var(--border); background: var(--soft); border-radius: .875rem; padding: .7rem .95rem; font-size: .875rem; color: var(--navy); font-family: var(--font-sans); outline: none; transition: border-color .2s; width: 100%; }
+    .form-input:focus, .form-textarea:focus { border-color: rgba(13,31,53,.3); background: #fff; }
+    .form-textarea { resize: vertical; }
+    .radio-grid { display: grid; gap: .65rem; margin-top: .45rem; }
+    @media (min-width: 480px) { .radio-grid { grid-template-columns: repeat(2, 1fr); } }
+    .radio-opt { cursor: pointer; border: 1.5px solid var(--border); background: var(--soft); border-radius: .875rem; padding: .7rem 1rem; font-size: .875rem; color: var(--navy); transition: all .2s; user-select: none; text-align: center; }
+    .radio-opt.active { border-color: var(--navy); background: var(--navy); color: #fff; }
+    .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 2rem; }
+    .form-sent { margin-top: .875rem; font-size: .78rem; color: var(--muted); display: none; }
+
+    /* Main hidden */
+    #main-site.hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ MAIN SITE ══════════ -->
+<div id="main-site">
+
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="nav-pill">
+      <a href="#top" class="nav-logo">
+        <svg width="22" height="22" viewBox="0 0 26 26" fill="none">
+          <circle cx="13" cy="13" r="12" stroke="#0077b6" stroke-width="1.5" fill="none"/>
+          <path d="M7 13 C9 8 17 8 19 13 C17 18 9 18 7 13Z" fill="#00b4d8" opacity=".7"/>
+          <circle cx="13" cy="13" r="3" fill="#0077b6"/>
+          <path d="M4 16 C7 19 19 19 22 16" stroke="#00b4d8" stroke-width="1" opacity=".5" fill="none" stroke-linecap="round"/>
+        </svg>
+        SWAMN
+      </a>
+      <nav class="nav-links">
+        <a href="#technology">Technology</a>
+        <a href="#performance">Performance</a>
+        <a href="#impact">Impact</a>
+        <a href="#team">Team</a>
+      </nav>
+      <button class="nav-cta" id="join-nav-btn">Join the Mission</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="top">
+    <div id="hero">
+      <div class="hero-orb hero-orb-1 animate-drift"></div>
+      <div class="hero-orb hero-orb-2 animate-drift" style="animation-delay:-5s"></div>
+      <div class="hero-orb hero-orb-3 animate-drift" style="animation-delay:-9s"></div>
+
+      <div class="hero-center">
+        <div class="hero-wordmark">S W A M N</div>
+        <div class="hero-submark">Intelligent Ocean Systems</div>
+        <h1 class="hero-h1">Cleaner oceans through<br><span class="serif grad">intelligent systems</span></h1>
+        <p class="hero-p">SWAMN is developing autonomous environmental systems that detect and collect floating plastic waste from water bodies — uniting AI-assisted monitoring, embedded engineering, and sustainable design.</p>
+        <div class="hero-btns">
+          <a href="#technology" class="btn-dark">Explore Technology →</a>
+          <a href="#performance" class="btn-outline">View Capabilities</a>
+          <a href="#team" class="btn-ghost">Meet the Team</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-img-wrap">
+          <div class="hero-ocean-placeholder">
+            <svg style="position:absolute;bottom:0;left:0;width:100%;opacity:0.3" viewBox="0 0 1000 100" preserveAspectRatio="none">
+              <path d="M0,50 C150,20 350,80 500,50 C650,20 850,80 1000,50 L1000,100 L0,100 Z" fill="rgba(255,255,255,0.4)"/>
+            </svg>
+            <svg style="position:absolute;bottom:15px;left:0;width:100%;opacity:0.2" viewBox="0 0 1000 60" preserveAspectRatio="none">
+              <path d="M0,30 C200,5 350,55 500,30 C650,5 800,55 1000,30 L1000,60 L0,60 Z" fill="white"/>
+            </svg>
+            <div class="ocean-circle animate-float">
+              <div class="ocean-circle-inner">
+                <svg viewBox="0 0 40 40" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+                  <path d="M20 5 C8 5 4 15 4 20 C4 28 10 34 20 34 C30 34 36 28 36 20 C36 15 32 5 20 5Z"/>
+                  <line x1="14" y1="20" x2="26" y2="20"/>
+                  <line x1="20" y1="14" x2="20" y2="26"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="hero-img-overlay"></div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="hero-stat-v">Autonomous</div><div class="hero-stat-l">Self-navigating operation</div></div>
+          <div class="hero-stat"><div class="hero-stat-v">AI-Assisted</div><div class="hero-stat-l">Vision-based detection</div></div>
+          <div class="hero-stat"><div class="hero-stat-v">Solar-Powered</div><div class="hero-stat-l">Sustainable energy</div></div>
+          <div class="hero-stat"><div class="hero-stat-v">Modular</div><div class="hero-stat-l">Scalable by design</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>The Problem</span>
+        <h2>Oceans are <span class="serif grad">drowning in plastic</span></h2>
+        <p>Every minute, the equivalent of a truckload of plastic enters our oceans. Marine ecosystems, biodiversity, and the water systems that sustain life are being silently degraded — and the scale demands intelligent, scalable response.</p>
+      </div>
+      <div class="problem-grid reveal">
+        <div class="prob-card"><div class="prob-num">14M</div><p class="prob-desc">Metric tonnes of plastic enter our oceans every year.</p></div>
+        <div class="prob-card"><div class="prob-num">700+</div><p class="prob-desc">Marine species threatened by plastic pollution.</p></div>
+        <div class="prob-card"><div class="prob-num">88%</div><p class="prob-desc">Of ocean surface contains traces of plastic debris.</p></div>
+        <div class="prob-card"><div class="prob-num">1 in 3</div><p class="prob-desc">Fish caught for human consumption contains microplastics.</p></div>
+      </div>
+      <p class="prob-note reveal">Without scalable, autonomous cleanup systems, plastic accumulation will outpace marine life biomass within a generation. SWAMN exists to change that trajectory.</p>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="reveal">
+          <span class="eyebrow"><span class="eyebrow-dot"></span>What is SWAMN</span>
+          <h2 class="about-h">An intelligent initiative for <span class="serif grad">cleaner aquatic ecosystems.</span></h2>
+          <p class="about-p">SWAMN builds autonomous systems that identify, collect, and manage floating plastic waste across oceans, rivers, and lakes. By combining AI-assisted monitoring, embedded systems, coordinated movement, and sustainable engineering, we are creating scalable solutions for the world's most critical waterways.</p>
+          <div class="about-pillars">
+            <div class="pillar"><div class="pillar-t">Autonomous</div><div class="pillar-s">Self-navigating fleet</div></div>
+            <div class="pillar"><div class="pillar-t">Sustainable</div><div class="pillar-s">Solar-powered ops</div></div>
+            <div class="pillar"><div class="pillar-t">Scalable</div><div class="pillar-s">Modular by design</div></div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="about-visual">
+            <div class="av-glow"></div>
+            <div class="av-content">
+              <div class="av-year">2025</div>
+              <div class="av-label">Prototype Demonstrated</div>
+              <div class="av-line"></div>
+              <p class="av-desc">Built end-to-end by a self-driven team of student innovators.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="technology">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>System Architecture</span>
+        <h2>Three layers of <span class="serif grad">intelligence</span></h2>
+        <p>A modular architecture that combines perception, control, and power into a single coordinated system — engineered to be reliable, sustainable, and elegantly simple.</p>
+      </div>
+      <div class="arch-grid">
+        <article class="card arch-card reveal">
+          <div class="arch-header"><span class="arch-n">01</span><span class="arch-tag">Vision &amp; AI</span></div>
+          <h3 class="arch-title">Perception Layer</h3>
+          <p class="arch-desc">Pi Camera Module v2 provides continuous live monitoring of the water surface. An AI-assisted classification pipeline identifies floating plastics in real time, even amid surface noise and reflections.</p>
+          <ul class="arch-list">
+            <li><span class="arch-dot"></span>Pi Camera Module v2</li>
+            <li><span class="arch-dot"></span>AI-assisted detection</li>
+            <li><span class="arch-dot"></span>Real-time waste recognition</li>
+          </ul>
+        </article>
+        <article class="card arch-card reveal" style="transition-delay:.08s">
+          <div class="arch-header"><span class="arch-n">02</span><span class="arch-tag">Compute &amp; Navigation</span></div>
+          <h3 class="arch-title">Control Layer</h3>
+          <p class="arch-desc">A Raspberry Pi 5 paired with ESP32 modules orchestrates motors, sensors, and GPS telemetry. Together they coordinate intelligent, autonomous movement toward identified targets.</p>
+          <ul class="arch-list">
+            <li><span class="arch-dot"></span>Raspberry Pi 5 core</li>
+            <li><span class="arch-dot"></span>ESP32 sensor mesh</li>
+            <li><span class="arch-dot"></span>GPS guided navigation</li>
+          </ul>
+        </article>
+        <article class="card arch-card reveal" style="transition-delay:.16s">
+          <div class="arch-header"><span class="arch-n">03</span><span class="arch-tag">Sustainable Energy</span></div>
+          <h3 class="arch-title">Power Layer</h3>
+          <p class="arch-desc">A solar charging dock and integrated battery management keep systems running for hours of continuous operation, with autonomous return-to-dock for sustained, off-grid deployment.</p>
+          <ul class="arch-list">
+            <li><span class="arch-dot"></span>Solar charging dock</li>
+            <li><span class="arch-dot"></span>Battery management</li>
+            <li><span class="arch-dot"></span>Auto return-to-dock</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKFLOW -->
+  <section id="workflow">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>Workflow</span>
+        <h2>From detection to <span class="serif grad">collection</span></h2>
+        <p>A single elegant loop powers every cleanup cycle — designed for reliability, efficiency, and uninterrupted environmental operation.</p>
+      </div>
+      <div class="wf-track reveal">
+        <div class="wf-line"></div>
+        <div class="wf-step"><div class="wf-node animate-pulse">01</div><div class="wf-title">Capture</div><p class="wf-desc">Continuous live visual monitoring of the surface.</p></div>
+        <div class="wf-step"><div class="wf-node">02</div><div class="wf-title">Detect</div><p class="wf-desc">Intelligent classification isolates plastic from noise.</p></div>
+        <div class="wf-step"><div class="wf-node">03</div><div class="wf-title">Navigate</div><p class="wf-desc">Coordinated movement converges toward the target.</p></div>
+        <div class="wf-step"><div class="wf-node">04</div><div class="wf-title">Collect</div><p class="wf-desc">Surface mechanism gathers the floating waste.</p></div>
+        <div class="wf-step"><div class="wf-node">05</div><div class="wf-title">Return</div><p class="wf-desc">Autonomous docking for offload and recharge.</p></div>
+      </div>
+      <div class="wf-mobile reveal">
+        <div class="wf-mob-item"><div class="wf-mob-node">01</div><div><strong style="font-size:.95rem;color:var(--navy)">Capture</strong><p style="font-size:.8rem;color:var(--muted);margin-top:.2rem">Continuous live visual monitoring of the surface.</p></div></div>
+        <div class="wf-mob-item"><div class="wf-mob-node">02</div><div><strong style="font-size:.95rem;color:var(--navy)">Detect</strong><p style="font-size:.8rem;color:var(--muted);margin-top:.2rem">Intelligent classification isolates plastic from noise.</p></div></div>
+        <div class="wf-mob-item"><div class="wf-mob-node">03</div><div><strong style="font-size:.95rem;color:var(--navy)">Navigate</strong><p style="font-size:.8rem;color:var(--muted);margin-top:.2rem">Coordinated movement converges toward the target.</p></div></div>
+        <div class="wf-mob-item"><div class="wf-mob-node">04</div><div><strong style="font-size:.95rem;color:var(--navy)">Collect</strong><p style="font-size:.8rem;color:var(--muted);margin-top:.2rem">Surface mechanism gathers the floating waste.</p></div></div>
+        <div class="wf-mob-item"><div class="wf-mob-node">05</div><div><strong style="font-size:.95rem;color:var(--navy)">Return</strong><p style="font-size:.8rem;color:var(--muted);margin-top:.2rem">Autonomous docking for offload and recharge.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERFORMANCE -->
+  <section id="performance">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>Capabilities</span>
+        <h2>Engineered for <span class="serif grad">reliability</span></h2>
+        <p>The principles guiding SWAMN's design — from perception and movement to endurance and scale.</p>
+      </div>
+      <div class="perf-grid">
+        <div class="card perf-card reveal"><div class="perf-top"><span class="perf-accent"></span><span class="perf-ey">Capability</span></div><div class="perf-title">Vision-Based Detection</div><p class="perf-desc">An onboard camera and AI model identify floating waste in real time across changing water conditions.</p></div>
+        <div class="card perf-card reveal" style="transition-delay:.05s"><div class="perf-top"><span class="perf-accent"></span><span class="perf-ey">Capability</span></div><div class="perf-title">Autonomous Navigation</div><p class="perf-desc">Coordinated, self-directed movement across the surface — designed to operate without manual control.</p></div>
+        <div class="card perf-card reveal" style="transition-delay:.1s"><div class="perf-top"><span class="perf-accent"></span><span class="perf-ey">Capability</span></div><div class="perf-title">Reliable Docking</div><p class="perf-desc">A return-to-base routine for unloading collected waste and recharging between operational cycles.</p></div>
+        <div class="card perf-card reveal" style="transition-delay:.15s"><div class="perf-top"><span class="perf-accent"></span><span class="perf-ey">Capability</span></div><div class="perf-title">Continuous Operation</div><p class="perf-desc">Solar-assisted endurance enables extended runs with minimal downtime and energy overhead.</p></div>
+        <div class="card perf-card reveal" style="transition-delay:.2s"><div class="perf-top"><span class="perf-accent"></span><span class="perf-ey">Capability</span></div><div class="perf-title">Sustainable Build</div><p class="perf-desc">Low-impact materials and reusable hardware keep the system aligned with its environmental purpose.</p></div>
+        <div class="card perf-card reveal" style="transition-delay:.25s"><div class="perf-top"><span class="perf-accent"></span><span class="perf-ey">Capability</span></div><div class="perf-title">Modular Architecture</div><p class="perf-desc">Engineered to scale across rivers, lakes, and coastal zones — adaptable to varied water bodies.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HARDWARE -->
+  <section id="hardware">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>Hardware &amp; Engineering</span>
+        <h2>Engineering the <span class="serif grad">system</span></h2>
+        <p>Every component selected for resilience, repairability, and real-world deployment — assembled into a coherent, sustainable platform.</p>
+      </div>
+      <div class="hw-grid">
+        <article class="card hw-card reveal">
+          <div class="hw-img">
+            <div class="hw-placeholder">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="8" width="32" height="32" rx="4"/><rect x="14" y="14" width="20" height="20" rx="2"/><circle cx="24" cy="24" r="4"/></svg>
+              <span>Raspberry Pi 5</span>
+            </div>
+            <div class="hw-img-overlay"></div>
+          </div>
+          <div class="hw-body"><div class="hw-tag">Compute</div><h3 class="hw-title">Raspberry Pi 5</h3><p class="hw-desc">Quad-core onboard brain orchestrating perception and decision logic.</p></div>
+        </article>
+        <article class="card hw-card reveal" style="transition-delay:.08s">
+          <div class="hw-img">
+            <div class="hw-placeholder">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="5"/><path d="M24 6v4M24 38v4M6 24h4M38 24h4"/></svg>
+              <span>Pi Camera Module v2</span>
+            </div>
+            <div class="hw-img-overlay"></div>
+          </div>
+          <div class="hw-body"><div class="hw-tag">Vision</div><h3 class="hw-title">Pi Camera Module v2</h3><p class="hw-desc">High-resolution imaging feeding the AI detection pipeline.</p></div>
+        </article>
+        <article class="card hw-card reveal" style="transition-delay:.16s">
+          <div class="hw-img">
+            <div class="hw-placeholder">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 32 L24 12 L40 32 Z"/><rect x="10" y="32" width="28" height="8" rx="2"/><path d="M20 24 L24 18 L28 24"/></svg>
+              <span>Solar Charging Setup</span>
+            </div>
+            <div class="hw-img-overlay"></div>
+          </div>
+          <div class="hw-body"><div class="hw-tag">Power</div><h3 class="hw-title">Solar Charging Setup</h3><p class="hw-desc">Off-grid renewable energy with battery management and docking.</p></div>
+        </article>
+      </div>
+      <div class="hw-more reveal">
+        <div class="hw-more-item"><div class="hw-more-tag">Sensor mesh</div><div class="hw-more-title">ESP32 Modules</div></div>
+        <div class="hw-more-item"><div class="hw-more-tag">Navigation</div><div class="hw-more-title">GPS Telemetry</div></div>
+        <div class="hw-more-item"><div class="hw-more-tag">Propulsion</div><div class="hw-more-title">Waterproof Motors</div></div>
+        <div class="hw-more-item"><div class="hw-more-tag">Recovery</div><div class="hw-more-title">Collection Mechanism</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPACT -->
+  <section id="impact">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>Impact</span>
+        <h2>Designed for <span class="serif grad">real-world impact</span></h2>
+        <p>SWAMN's mission is to make autonomous environmental cleanup ordinary — quietly working in the background, every day, everywhere there is water.</p>
+      </div>
+      <div class="impact-grid">
+        <div class="card impact-card reveal"><div class="impact-val">Annual recovery</div><p class="impact-desc">Projected metric tonnes of plastic recovered per deployed fleet, scaling with unit count.</p></div>
+        <div class="card impact-card reveal" style="transition-delay:.06s"><div class="impact-val">Fleet vision</div><p class="impact-desc">Coordinated multi-unit deployments across rivers, harbors and coastal regions.</p></div>
+        <div class="card impact-card reveal" style="transition-delay:.12s"><div class="impact-val">Sustainable systems</div><p class="impact-desc">Solar-charged, low-impact, repairable hardware built for long-term operation.</p></div>
+        <div class="card impact-card reveal" style="transition-delay:.18s"><div class="impact-val">Preservation goals</div><p class="impact-desc">Restoring biodiversity and water quality through continuous, autonomous cleanup.</p></div>
+      </div>
+      <div class="sdg-label reveal">Aligned with United Nations</div>
+      <div class="sdg-grid reveal">
+        <div class="sdg-card"><div class="sdg-glow"></div><div class="sdg-id">SDG 14</div><div class="sdg-title">Life Below Water</div><p class="sdg-desc">Conserving and sustainably using marine resources.</p></div>
+        <div class="sdg-card"><div class="sdg-glow"></div><div class="sdg-id">SDG 12</div><div class="sdg-title">Responsible Consumption</div><p class="sdg-desc">Reducing plastic waste through systemic recovery.</p></div>
+        <div class="sdg-card"><div class="sdg-glow"></div><div class="sdg-id">SDG 07</div><div class="sdg-title">Affordable Clean Energy</div><p class="sdg-desc">Solar-powered, off-grid sustainable operation.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACHIEVEMENTS -->
+  <section id="achievements">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>Recognition</span>
+        <h2>Recognition &amp; <span class="serif grad">achievements</span></h2>
+        <p>Validated, recognized, and supported by India's leading innovation ecosystems.</p>
+      </div>
+      <div class="ach-grid">
+        <div class="card ach-card reveal"><div class="ach-top"><div class="ach-check"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="ach-ey">Milestone</span></div><p class="ach-text">Selected among 1.5 lakh student innovations at IIT Guwahati</p></div>
+        <div class="card ach-card reveal" style="transition-delay:.05s"><div class="ach-top"><div class="ach-check"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="ach-ey">Milestone</span></div><p class="ach-text">Registered participant for IIT Delhi innovation competition</p></div>
+        <div class="card ach-card reveal" style="transition-delay:.1s"><div class="ach-top"><div class="ach-check"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="ach-ey">Milestone</span></div><p class="ach-text">INSPIRE Awards — District Level Recognition</p></div>
+        <div class="card ach-card reveal" style="transition-delay:.15s"><div class="ach-top"><div class="ach-check"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="ach-ey">Milestone</span></div><p class="ach-text">Self-initiated student innovation — independently designed and built</p></div>
+        <div class="card ach-card reveal" style="transition-delay:.2s"><div class="ach-top"><div class="ach-check"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="ach-ey">Milestone</span></div><p class="ach-text">Autonomous cleanup prototype successfully demonstrated</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>Team</span>
+        <h2>The minds behind <span class="serif grad">SWAMN</span></h2>
+        <p>A young team of innovators building the next generation of autonomous environmental systems.</p>
+      </div>
+      <div class="team-grid">
+        <article class="card team-card reveal">
+          <div class="team-av"><div class="team-av-glow"></div><div class="team-initials">RS</div><div class="team-plate"><div class="team-glass"><div class="team-name">Rishi Singh</div><div class="team-role">Lead Innovator · Bot &amp; Dock Designer</div></div></div></div>
+          <div class="team-body"><p class="team-desc">Leads the technical vision of SWAMN — designs the autonomous bot and docking model, and drives AI, embedded systems, and end-to-end engineering.</p><a href="mailto:rishisingh@swamn.com" class="team-email">rishisingh@swamn.com →</a></div>
+        </article>
+        <article class="card team-card reveal" style="transition-delay:.08s">
+          <div class="team-av"><div class="team-av-glow"></div><div class="team-initials">VR</div><div class="team-plate"><div class="team-glass"><div class="team-name">Vaibhav Raj</div><div class="team-role">Co-Developer · Systems &amp; Integration</div></div></div></div>
+          <div class="team-body"><p class="team-desc">Focused on collaborative development, system coordination, and problem-solving through technology-driven environmental solutions.</p><a href="mailto:vaibhavraj@swamn.com" class="team-email">vaibhavraj@swamn.com →</a></div>
+        </article>
+        <article class="card team-card reveal" style="transition-delay:.16s">
+          <div class="team-av"><div class="team-av-glow"></div><div class="team-initials">AK</div><div class="team-plate"><div class="team-glass"><div class="team-name">Aayush Kumar Singh</div><div class="team-role">Branding, Media &amp; Communications</div></div></div></div>
+          <div class="team-body"><p class="team-desc">Shapes SWAMN's visual identity, social presence, and digital communications — building a strong, premium identity for the initiative.</p><a href="mailto:aayushsingh@swamn.com" class="team-email">aayushsingh@swamn.com →</a></div>
+        </article>
+        <article class="card team-card reveal" style="transition-delay:.24s">
+          <div class="team-av"><div class="team-av-glow"></div><div class="team-initials">MN</div><div class="team-plate"><div class="team-glass"><div class="team-name">Manan</div><div class="team-role">Finance Manager · Budget &amp; Resources</div></div></div></div>
+          <div class="team-body"><p class="team-desc">Oversees budgeting, resource planning, and the financial stewardship that keeps SWAMN's development sustainable and accountable.</p><a href="mailto:mananmishra@swamn.com" class="team-email">mananmishra@swamn.com →</a></div>
+        </article>
+        <article class="card team-card reveal" style="transition-delay:.32s">
+          <div class="team-av"><div class="team-av-glow"></div><div class="team-initials">AV</div><div class="team-plate"><div class="team-glass"><div class="team-name">Aviraj</div><div class="team-role">Business Evaluator · Strategy &amp; Viability</div></div></div></div>
+          <div class="team-body"><p class="team-desc">Leads market analysis, viability assessment, and strategic positioning — connecting SWAMN's engineering to real-world impact.</p><a href="mailto:aviraajanand@swamn.com" class="team-email">aviraajanand@swamn.com →</a></div>
+        </article>
+        <article class="card team-card reveal" style="transition-delay:.4s">
+          <div class="team-av"><div class="team-av-glow"></div><div class="team-initials">SK</div><div class="team-plate"><div class="team-glass"><div class="team-name">Satvik</div><div class="team-role">Pitch &amp; Storytelling · Narrative</div></div></div></div>
+          <div class="team-body"><p class="team-desc">Crafts SWAMN's pitch and presentation materials — translating engineering and impact into compelling stories for judges, partners, and the public.</p><a href="mailto:satvik@swamn.com" class="team-email">satvik@swamn.com →</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>Roadmap</span>
+        <h2>What comes <span class="serif grad">next</span></h2>
+        <p>A measured path from validated prototype to globally deployed cleanup systems.</p>
+      </div>
+      <ol class="rm-list reveal">
+        <li class="rm-item"><div class="rm-phase">Now</div><div class="rm-body"><div class="rm-dot"></div><div class="rm-line"></div><div class="rm-title">Submerged debris detection</div><p class="rm-desc">Extending perception below the surface for partially-submerged plastics.</p></div></li>
+        <li class="rm-item"><div class="rm-phase">Next</div><div class="rm-body"><div class="rm-dot"></div><div class="rm-line"></div><div class="rm-title">Open-water testing</div><p class="rm-desc">Field validation across rivers and harbor environments.</p></div></li>
+        <li class="rm-item"><div class="rm-phase">2026</div><div class="rm-body"><div class="rm-dot"></div><div class="rm-line"></div><div class="rm-title">Multi-system coordination</div><p class="rm-desc">Coordinated fleet behavior with shared mapping and tasking.</p></div></li>
+        <li class="rm-item"><div class="rm-phase">2027</div><div class="rm-body"><div class="rm-dot"></div><div class="rm-line"></div><div class="rm-title">Scalable deployment</div><p class="rm-desc">Modular dock networks and standardized unit economics.</p></div></li>
+        <li class="rm-item"><div class="rm-phase">Vision</div><div class="rm-body"><div class="rm-dot"></div><div class="rm-title">Smarter autonomy</div><p class="rm-desc">Adaptive learning systems for dynamic environmental conditions.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <div class="cta-glow-top"></div>
+    <div class="cta-orb"></div>
+    <div class="container">
+      <div class="cta-inner reveal">
+        <div class="cta-eyebrow"><span class="eyebrow-dot"></span>Join SWAMN</div>
+        <h2 class="cta-h">Be part of a <span class="serif">cleaner tomorrow.</span></h2>
+        <p class="cta-p">SWAMN is building intelligent systems for cleaner, smarter, and more sustainable aquatic ecosystems. The mission is open — collaborators welcome.</p>
+        <div class="cta-btns">
+          <a href="mailto:support@swamn.com" class="cta-btn-w">Contact Team</a>
+          <button class="cta-btn-b" id="join-cta-btn">Join the Mission</button>
+          <a href="#impact" class="cta-btn-g">Explore the vision →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div style="font-size:.95rem;font-weight:600;letter-spacing:.1em;color:var(--navy);display:flex;align-items:center;gap:.5rem">
+            <svg width="22" height="22" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="12" stroke="#0077b6" stroke-width="1.5" fill="none"/><path d="M7 13 C9 8 17 8 19 13 C17 18 9 18 7 13Z" fill="#00b4d8" opacity=".7"/><circle cx="13" cy="13" r="3" fill="#0077b6"/></svg>
+            SWAMN
+          </div>
+          <p>Intelligent autonomous systems for cleaner oceans, rivers, and water bodies.</p>
+          <div class="footer-sdgs">
+            <span class="footer-sdg">SDG 14</span>
+            <span class="footer-sdg">SDG 12</span>
+            <span class="footer-sdg">SDG 7</span>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-label">Origin</div>
+          <div class="footer-col-body">
+            <span>Sunbeam School</span>
+            <span class="dim">Mughalsarai</span>
+            <span class="dim">Uttar Pradesh, India</span>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-label">Competing in</div>
+          <div class="footer-col-body">
+            <span>Stockholm Junior Water Prize</span>
+            <span class="dim">India · 2026</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>© <span id="yr"></span> SWAMN. All rights reserved.</div>
+        <div>Built for cleaner waters.</div>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- /main-site -->
+
+<!-- ══════════ JOIN PAGE ══════════ -->
+<div id="join-page">
+  <div style="position:relative;overflow:hidden;min-height:100vh;background:linear-gradient(160deg,#e8f7fb 0%,#f4fbfe 30%,#fff 60%)">
+    <div style="position:absolute;top:-6rem;left:50%;width:400px;height:400px;border-radius:50%;background:rgba(0,180,216,.12);filter:blur(70px);transform:translateX(-50%);pointer-events:none"></div>
+    <header class="join-header">
+      <div class="join-logo">
+        <svg width="22" height="22" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="12" stroke="#0077b6" stroke-width="1.5" fill="none"/><path d="M7 13 C9 8 17 8 19 13 C17 18 9 18 7 13Z" fill="#00b4d8" opacity=".7"/><circle cx="13" cy="13" r="3" fill="#0077b6"/></svg>
+        SWAMN
+      </div>
+      <button class="join-back" id="join-back-btn">← Back home</button>
+    </header>
+    <div class="join-hero">
+      <span class="eyebrow"><span class="eyebrow-dot"></span>Join the Mission</span>
+      <h1>Help shape <span class="serif grad">cleaner waters</span></h1>
+      <p>Share an idea, suggest an improvement, or tell us you want to join SWAMN — and how you can contribute. Your message goes directly to <strong style="color:var(--navy)">support@swamn.com</strong>.</p>
+    </div>
+    <div class="join-form-wrap">
+      <div class="join-form">
+        <div class="form-grid">
+          <div class="form-field"><label class="form-label">Your name</label><input class="form-input" id="f-name" type="text" placeholder="Aayush Kumar Singh" maxlength="100"/></div>
+          <div class="form-field"><label class="form-label">Email</label><input class="form-input" id="f-email" type="email" placeholder="aayushsingh@swamn.com" maxlength="255"/></div>
+        </div>
+        <div class="form-field" style="margin-top:1.25rem">
+          <div class="form-label">I'd like to</div>
+          <div class="radio-grid">
+            <div class="radio-opt active" id="r-suggest">Share a suggestion</div>
+            <div class="radio-opt" id="r-join">Join the SWAMN team</div>
+          </div>
+        </div>
+        <div class="form-field" style="margin-top:1.25rem"><label class="form-label">How can you benefit SWAMN?</label><textarea class="form-textarea" id="f-benefit" rows="3" maxlength="1000" placeholder="Skills, experience, or ideas you bring to the mission."></textarea></div>
+        <div class="form-field" style="margin-top:1.1rem"><label class="form-label">Your message</label><textarea class="form-textarea" id="f-message" rows="5" maxlength="2000" placeholder="Tell us about your idea, suggestion, or why you want to join."></textarea></div>
+        <div class="form-actions">
+          <button class="btn-dark" id="form-submit">Send message →</button>
+          <a href="mailto:support@swamn.com" style="font-size:.875rem;color:var(--muted);text-decoration:none">Or email us directly</a>
+        </div>
+        <p class="form-sent" id="form-sent">Your email app should now open with your message ready to send to support@swamn.com.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Year
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 20);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Reveal on scroll
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  // Page navigation
+  const mainSite = document.getElementById('main-site');
+  const joinPage = document.getElementById('join-page');
+  const showJoin = e => { if (e) e.preventDefault(); mainSite.classList.add('hidden'); joinPage.classList.add('active'); window.scrollTo(0, 0); };
+  const showMain = e => { if (e) e.preventDefault(); joinPage.classList.remove('active'); mainSite.classList.remove('hidden'); window.scrollTo(0, 0); };
+  document.getElementById('join-nav-btn').addEventListener('click', showJoin);
+  document.getElementById('join-cta-btn').addEventListener('click', showJoin);
+  document.getElementById('join-back-btn').addEventListener('click', showMain);
+
+  // Radio buttons
+  const rs = document.getElementById('r-suggest'), rj = document.getElementById('r-join');
+  rs.addEventListener('click', () => { rs.classList.add('active'); rj.classList.remove('active'); });
+  rj.addEventListener('click', () => { rj.classList.add('active'); rs.classList.remove('active'); });
+
+  // Form submit
+  document.getElementById('form-submit').addEventListener('click', () => {
+    const name    = document.getElementById('f-name').value.trim();
+    const email   = document.getElementById('f-email').value.trim();
+    const benefit = document.getElementById('f-benefit').value.trim();
+    const message = document.getElementById('f-message').value.trim();
+    if (!name || !email || !benefit || !message) { alert('Please fill in all fields before sending.'); return; }
+    const intent = rj.classList.contains('active') ? 'join' : 'suggestion';
+    const sub  = encodeURIComponent(intent === 'join' ? `Joining SWAMN — ${name}` : `Suggestion for SWAMN — ${name}`);
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nIntent: ${intent === 'join' ? 'Wants to join SWAMN' : 'Suggestion / Idea'}\n\nHow they can benefit SWAMN:\n${benefit}\n\nMessage:\n${message}\n`);
+    window.location.href = `mailto:support@swamn.com?subject=${sub}&body=${body}`;
+    document.getElementById('form-sent').style.display = 'block';
+  });
+</script>
+</body>
+</html>
